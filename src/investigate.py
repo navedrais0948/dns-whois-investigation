@@ -227,18 +227,26 @@ def build_report(out: Path) -> dict:
     }
 
 
+def spreadsheet_safe(value: str) -> str:
+    """Prefix spreadsheet formula-leading characters to keep CSV cells inert."""
+    if value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
 def render_csv(report: dict) -> str:
     """Render the per-record summary as CSV for spreadsheets and scripts."""
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
     writer.writerow(("name", "type", "result", "returned_data"))
     for item in report["records"]:
-        writer.writerow((
+        values = (
             item["name"],
             item["type"],
             item["result"],
             "; ".join(str(value) for value in item["returned_data"]),
-        ))
+        )
+        writer.writerow(tuple(spreadsheet_safe(str(value)) for value in values))
     return buffer.getvalue()
 
 

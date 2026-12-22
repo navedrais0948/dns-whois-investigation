@@ -172,7 +172,7 @@ def analyze(
     """Render stored evidence to the terminal or save it to a report file."""
     report = build_report(out)
     if output_format == "json":
-        rendered = json.dumps(report, indent=2) + "\\n"
+        rendered = json.dumps(report, indent=2) + "\n"
     elif output_format == "csv":
         rendered = render_csv(report)
     else:
@@ -185,7 +185,7 @@ def analyze(
                 print(f"{item['name']} | {item['type']} | {item['result']} | {values}")
             rdap = report["rdap"]
             if rdap is not None:
-                print("\\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")
+                print("\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")
                 print(
                     "DNS and registry NS comparison:",
                     "match" if rdap["nameservers_match"] else "not established",

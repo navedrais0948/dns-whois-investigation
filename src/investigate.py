@@ -242,7 +242,7 @@ def analyze(
                 values = "; ".join(str(value) for value in item["returned_data"]) or "-"
                 print(f"{item['name']} | {item['type']} | {item['result']} | {values}")
             summary = report["summary"]
-            print("\\nDNS outcome summary:", ", ".join(f"{key}={value}" for key, value in summary.items()))
+            print("\nDNS outcome summary:", ", ".join(f"{key}={value}" for key, value in summary.items()))
             rdap = report["rdap"]
             if rdap is not None:
                 print("\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")

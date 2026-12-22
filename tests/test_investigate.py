@@ -252,6 +252,20 @@ class AnalyzeTests(unittest.TestCase):
             self.assertEqual(rows[1][0:3], ["example.org", "TXT", "answer present"])
             self.assertEqual(rows[1][3], "v=spf1 include:mail.example.org,backup.example.org ~all")
 
+    def test_build_report_handles_null_rdap_secure_dns(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            (evidence / "manifest.json").write_text("[]", encoding="utf-8")
+            (evidence / "rdap-nixi.json").write_text(
+                json.dumps({"nameservers": [], "secureDNS": None}),
+                encoding="utf-8",
+            )
+
+            report = build_report(evidence)
+
+            self.assertIsNotNone(report["rdap"])
+            self.assertEqual(report["rdap"]["dnssec_delegation_signed"], "unavailable")
+
     def test_analyze_can_print_json(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

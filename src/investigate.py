@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import re
 import urllib.parse
@@ -146,10 +148,28 @@ def build_report(out: Path) -> dict:
     }
 
 
+def render_csv(report: dict) -> str:
+    """Render the per-record summary as CSV for spreadsheets and scripts."""
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer)
+    writer.writerow(("name", "type", "result", "returned_data"))
+    for item in report["records"]:
+        writer.writerow((
+            item["name"],
+            item["type"],
+            item["result"],
+            "; ".join(str(value) for value in item["returned_data"]),
+        ))
+    return buffer.getvalue()
+
+
 def analyze(out: Path, output_format: str = "text") -> None:
     report = build_report(out)
     if output_format == "json":
         print(json.dumps(report, indent=2))
+        return
+    if output_format == "csv":
+        print(render_csv(report), end="")
         return
 
     print("Name | Type | Result | Returned data")
@@ -177,7 +197,7 @@ def main() -> None:
     c.add_argument("--out", type=Path, required=True)
     a = sub.add_parser("analyze", help="Summarize stored evidence without network access")
     a.add_argument("--evidence", type=Path, required=True)
-    a.add_argument("--format", choices=("text", "json"), default="text",
+    a.add_argument("--format", choices=("text", "json", "csv"), default="text",
                    help="Output format for the evidence summary (default: text)")
     args = p.parse_args()
     try:

@@ -88,9 +88,40 @@ def load_manifest(path: Path) -> list[dict]:
             raise ValueError(f"Manifest entry {index + 1} must be a JSON object")
         if not isinstance(item.get("name"), str) or not isinstance(item.get("type"), str):
             raise ValueError(f"Manifest entry {index + 1} must include string name and type fields")
-        if "answers" in item and not isinstance(item["answers"], list):
-            raise ValueError(f"Manifest entry {index + 1} answers must be a JSON array")
+        if "answers" in item:
+            if not isinstance(item["answers"], list):
+                raise ValueError(f"Manifest entry {index + 1} answers must be a JSON array")
+            for answer_index, answer in enumerate(item["answers"]):
+                if not isinstance(answer, dict):
+                    raise ValueError(
+                        f"Manifest entry {index + 1} answer {answer_index + 1} must be a JSON object"
+                    )
+                if "data" in answer and not isinstance(answer["data"], str):
+                    raise ValueError(
+                        f"Manifest entry {index + 1} answer {answer_index + 1} data must be a string"
+                    )
     return manifest
+
+
+def load_rdap(path: Path) -> dict:
+    """Load RDAP evidence and validate the fields used by the report."""
+    rdap = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rdap, dict):
+        raise ValueError("RDAP evidence must contain a JSON object")
+
+    nameservers = rdap.get("nameservers", [])
+    if not isinstance(nameservers, list):
+        raise ValueError("RDAP nameservers must be a JSON array")
+    for index, nameserver in enumerate(nameservers):
+        if not isinstance(nameserver, dict):
+            raise ValueError(f"RDAP nameserver {index + 1} must be a JSON object")
+        if "ldhName" in nameserver and not isinstance(nameserver["ldhName"], str):
+            raise ValueError(f"RDAP nameserver {index + 1} ldhName must be a string")
+
+    secure_dns = rdap.get("secureDNS", {})
+    if secure_dns is not None and not isinstance(secure_dns, dict):
+        raise ValueError("RDAP secureDNS must be a JSON object")
+    return rdap
 
 
 def build_report(out: Path) -> dict:
@@ -110,7 +141,7 @@ def build_report(out: Path) -> dict:
     rdap_summary = None
     rdap_file = out / "rdap-nixi.json"
     if rdap_file.exists():
-        rdap = json.loads(rdap_file.read_text(encoding="utf-8"))
+        rdap = load_rdap(rdap_file)
         names = sorted(
             ns.get("ldhName", "").lower().rstrip(".")
             for ns in rdap.get("nameservers", [])

@@ -160,6 +160,26 @@ class ManifestValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "nameservers must be a JSON array"):
                 load_rdap(path)
 
+    def test_rejects_non_boolean_rdap_delegation_signed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rdap.json"
+            path.write_text(
+                json.dumps({"secureDNS": {"delegationSigned": "false"}}),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "delegationSigned must be a boolean"):
+                load_rdap(path)
+
+    def test_rejects_non_array_rdap_ds_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rdap.json"
+            path.write_text(
+                json.dumps({"secureDNS": {"dsData": {}}}),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "dsData must be a JSON array"):
+                load_rdap(path)
+
     def test_rejects_non_object_rdap_nameserver(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rdap.json"

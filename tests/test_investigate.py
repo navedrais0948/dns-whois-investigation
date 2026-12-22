@@ -307,6 +307,20 @@ class AnalyzeTests(unittest.TestCase):
             self.assertIsNotNone(report["rdap"])
             self.assertEqual(report["rdap"]["dnssec_delegation_signed"], "unavailable")
 
+    def test_csv_prefixes_formula_like_dns_values(self):
+        report = {
+            "records": [{
+                "name": "example.org",
+                "type": "TXT",
+                "result": "answer present",
+                "returned_data": ['=HYPERLINK("https://example.invalid")'],
+            }]
+        }
+
+        rows = list(csv.reader(StringIO(render_csv(report))))
+
+        self.assertEqual(rows[1][3], '\'=HYPERLINK("https://example.invalid")')
+
     def test_analyze_can_print_json(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

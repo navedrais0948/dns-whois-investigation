@@ -124,6 +124,31 @@ def load_rdap(path: Path) -> dict:
     return rdap
 
 
+def summarize_records(records: list[dict]) -> dict:
+    """Count DNS outcomes without treating missing records as lookup failures."""
+    counts = {
+        "answer_present": 0,
+        "no_record": 0,
+        "nxdomain": 0,
+        "lookup_failed": 0,
+        "other_status": 0,
+    }
+    for record in records:
+        result = record["result"]
+        if result == "answer present":
+            counts["answer_present"] += 1
+        elif result == "no record of queried type in this response":
+            counts["no_record"] += 1
+        elif result == "NXDOMAIN (queried name not found)":
+            counts["nxdomain"] += 1
+        elif result == "lookup failed; no conclusion":
+            counts["lookup_failed"] += 1
+        else:
+            counts["other_status"] += 1
+    counts["total"] = len(records)
+    return counts
+
+
 def build_report(out: Path) -> dict:
     """Build a machine-readable summary from previously collected evidence."""
     manifest = load_manifest(out / "manifest.json")
@@ -170,6 +195,7 @@ def build_report(out: Path) -> dict:
     ]
     return {
         "domain": root_domain,
+        "summary": summarize_records(records),
         "records": records,
         "rdap": rdap_summary,
         "spf": {
@@ -215,6 +241,8 @@ def analyze(
             for item in report["records"]:
                 values = "; ".join(str(value) for value in item["returned_data"]) or "-"
                 print(f"{item['name']} | {item['type']} | {item['result']} | {values}")
+            summary = report["summary"]
+            print("\\nDNS outcome summary:", ", ".join(f"{key}={value}" for key, value in summary.items()))
             rdap = report["rdap"]
             if rdap is not None:
                 print("\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")

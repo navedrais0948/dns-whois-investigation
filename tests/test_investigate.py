@@ -9,7 +9,7 @@ from io import StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from investigate import analyze, collect, record_state, safe_domain  # noqa: E402
+from investigate import analyze, build_report, collect, record_state, safe_domain  # noqa: E402
 
 
 class SafeDomainTests(unittest.TestCase):
@@ -99,6 +99,40 @@ class ManifestValidationTests(unittest.TestCase):
 
 
 class AnalyzeTests(unittest.TestCase):
+    def test_build_report_returns_machine_readable_dns_and_spf_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            manifest = [
+                {
+                    "name": "example.org",
+                    "type": "TXT",
+                    "status": 0,
+                    "answers": [
+                        {"data": "v=spf1 include:mail.example.org ~all"},
+                        {"data": "v=spf1 include:backup.example.org ~all"},
+                    ],
+                }
+            ]
+            (evidence / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            report = build_report(evidence)
+
+            self.assertEqual(report["domain"], "example.org")
+            self.assertEqual(report["records"][0]["result"], "answer present")
+            self.assertEqual(report["spf"]["record_count"], 2)
+            self.assertTrue(report["spf"]["multiple_records_warning"])
+            self.assertIsNone(report["rdap"])
+
+    def test_analyze_can_print_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            (evidence / "manifest.json").write_text("[]", encoding="utf-8")
+            output = StringIO()
+            with redirect_stdout(output):
+                analyze(evidence, "json")
+            parsed = json.loads(output.getvalue())
+            self.assertEqual(parsed["domain"], "unknown")
+            self.assertEqual(parsed["records"], [])
+
     def test_empty_manifest_with_rdap_does_not_crash(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

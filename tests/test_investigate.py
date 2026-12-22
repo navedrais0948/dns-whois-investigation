@@ -184,6 +184,30 @@ class AnalyzeTests(unittest.TestCase):
             self.assertTrue(report["spf"]["multiple_records_warning"])
             self.assertIsNone(report["rdap"])
 
+    def test_spf_version_identifier_is_case_insensitive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            manifest = [{
+                "name": "example.org",
+                "type": "TXT",
+                "status": 0,
+                "answers": [
+                    {"data": "V=SPF1 include:mail.example.org ~all"},
+                    {"data": "v=spf1 -all"},
+                    {"data": "v=spf2 not-an-spf-record"},
+                ],
+            }]
+            (evidence / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+            report = build_report(evidence)
+
+            self.assertEqual(report["spf"]["record_count"], 2)
+            self.assertEqual(report["spf"]["records"], [
+                "V=SPF1 include:mail.example.org ~all",
+                "v=spf1 -all",
+            ])
+            self.assertTrue(report["spf"]["multiple_records_warning"])
+
     def test_analyze_can_print_json(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

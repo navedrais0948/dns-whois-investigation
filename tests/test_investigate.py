@@ -72,6 +72,32 @@ class CollectTests(unittest.TestCase):
             self.assertTrue((output / "example_in-a.json").exists())
 
 
+class ManifestValidationTests(unittest.TestCase):
+    def test_rejects_non_array_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(json.dumps({"name": "example.org"}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "JSON array"):
+                from investigate import load_manifest
+                load_manifest(path)
+
+    def test_rejects_malformed_manifest_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(json.dumps(["not-an-object"]), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "JSON object"):
+                from investigate import load_manifest
+                load_manifest(path)
+
+    def test_rejects_non_array_answers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(json.dumps([{"name": "example.org", "type": "A", "answers": {}}]), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "answers"):
+                from investigate import load_manifest
+                load_manifest(path)
+
+
 class AnalyzeTests(unittest.TestCase):
     def test_empty_manifest_with_rdap_does_not_crash(self):
         with tempfile.TemporaryDirectory() as directory:

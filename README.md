@@ -44,7 +44,7 @@ Sources: [DNS JSON API](https://developers.google.com/speed/public-dns/docs/doh/
 
 ## Run the automated tests
 
-The analyzer includes standard-library unit tests for domain input validation, DNS result classification, and domain-specific SPF analysis.
+The analyzer includes standard-library unit tests for domain input validation (including DNS label limits and trailing-root-dot handling), DNS result classification, and domain-specific SPF analysis.
 
 ```sh
 python3 -m unittest discover -s tests -v

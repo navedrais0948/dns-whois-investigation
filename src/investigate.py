@@ -82,15 +82,15 @@ def analyze(out: Path) -> None:
     for item in manifest:
         values = "; ".join(str(a.get("data", "")) for a in item.get("answers", [])) or "-"
         print(f"{item['name']} | {item['type']} | {record_state(item)} | {values}")
+    root_domain = manifest[0]["name"] if manifest else "unknown"
     rdap_file = out / "rdap-nixi.json"
     if rdap_file.exists():
         rdap = json.loads(rdap_file.read_text(encoding="utf-8"))
         names = sorted(ns.get("ldhName", "").lower().rstrip(".") for ns in rdap.get("nameservers", []))
-        dns_ns = sorted(a.get("data", "").lower().rstrip(".") for item in manifest if item["name"] == manifest[0]["name"] and item["type"] == "NS" for a in item.get("answers", []))
+        dns_ns = sorted(a.get("data", "").lower().rstrip(".") for item in manifest if item["name"] == root_domain and item["type"] == "NS" for a in item.get("answers", []))
         print("\nRegistry RDAP nameservers:", ", ".join(names) or "unavailable")
         print("DNS and registry NS comparison:", "match" if names and dns_ns and names == dns_ns else "not established")
         print("DNSSEC delegation signed:", rdap.get("secureDNS", {}).get("delegationSigned", "unavailable"))
-    root_domain = manifest[0]["name"] if manifest else "unknown"
     spf = [a.get("data", "") for item in manifest if item["name"] == root_domain and item["type"] == "TXT" for a in item.get("answers", []) if a.get("data", "").startswith("v=spf1")]
     print(f"SPF records at {root_domain}:", len(spf), "(RFC 7208 permerror when more than one)" if len(spf) > 1 else "")
 

@@ -89,6 +89,26 @@ class ManifestValidationTests(unittest.TestCase):
                 from investigate import load_manifest
                 load_manifest(path)
 
+    def test_rejects_non_integer_dns_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                json.dumps([{"name": "example.org", "type": "A", "status": "0"}]),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "status must be an integer or null"):
+                load_manifest(path)
+
+    def test_rejects_non_string_lookup_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                json.dumps([{"name": "example.org", "type": "A", "error": 504}]),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "error must be a string"):
+                load_manifest(path)
+
     def test_rejects_non_array_answers(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"

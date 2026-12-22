@@ -35,3 +35,13 @@ python3 src/investigate.py collect --domain abes.ac.in --out fresh-evidence
 A later collection can differ from the saved 15 December 2026 snapshot. The collector queries Google Public DNS and the .in registry RDAP service.
 
 Sources: [DNS JSON API](https://developers.google.com/speed/public-dns/docs/doh/json), [.in registry RDAP](https://rdap.nixiregistry.in/rdap/domain/abes.ac.in), [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208).
+
+## Run the automated tests
+
+The analyzer includes standard-library unit tests for domain input validation, DNS result classification, and domain-specific SPF analysis.
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+No third-party Python packages are required.

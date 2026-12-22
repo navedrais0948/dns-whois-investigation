@@ -188,7 +188,7 @@ def build_report(out: Path) -> dict:
             "nameservers": names,
             "dns_nameservers": dns_ns,
             "nameservers_match": bool(names and dns_ns and names == dns_ns),
-            "dnssec_delegation_signed": rdap.get("secureDNS", {}).get(
+            "dnssec_delegation_signed": (rdap.get("secureDNS") or {}).get(
                 "delegationSigned", "unavailable"
             ),
         }

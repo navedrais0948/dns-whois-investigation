@@ -44,7 +44,7 @@ Sources: [DNS JSON API](https://developers.google.com/speed/public-dns/docs/doh/
 
 ## Run the automated tests
 
-The analyzer includes standard-library unit tests for domain input validation (including DNS label limits and trailing-root-dot handling), DNS result classification, domain-specific SPF analysis, and optional RDAP DNSSEC metadata.
+The analyzer includes standard-library unit tests for domain input validation (including DNS label limits and trailing-root-dot handling), DNS result classification, JSON API response shapes, domain-specific SPF analysis, and RDAP DNSSEC metadata types.
 
 ```sh
 python3 -m unittest discover -s tests -v

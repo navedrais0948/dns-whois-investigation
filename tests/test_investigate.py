@@ -168,6 +168,32 @@ class AnalyzeTests(unittest.TestCase):
             self.assertEqual(parsed["records"], [])
 
 
+    def test_strict_mode_returns_nonzero_when_a_lookup_failed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            manifest = [{
+                "name": "example.org",
+                "type": "A",
+                "error": "TimeoutError: DNS lookup timed out",
+            }]
+            (evidence / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with redirect_stdout(StringIO()):
+                self.assertEqual(analyze(evidence, fail_on_lookup_error=True), 1)
+                self.assertEqual(analyze(evidence), 0)
+
+    def test_strict_mode_passes_when_dns_lookup_succeeded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            manifest = [{
+                "name": "example.org",
+                "type": "A",
+                "status": 0,
+                "answers": [{"data": "192.0.2.10"}],
+            }]
+            (evidence / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with redirect_stdout(StringIO()):
+                self.assertEqual(analyze(evidence, fail_on_lookup_error=True), 0)
+
     def test_analyze_can_write_json_report_to_file(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory) / "evidence"

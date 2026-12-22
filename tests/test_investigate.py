@@ -9,7 +9,7 @@ from io import StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain  # noqa: E402
+from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain, summarize_records  # noqa: E402
 
 
 class SafeDomainTests(unittest.TestCase):
@@ -132,6 +132,32 @@ class ManifestValidationTests(unittest.TestCase):
                 load_rdap(path)
 
 
+class RecordSummaryTests(unittest.TestCase):
+    def test_counts_each_dns_outcome_separately(self):
+        records = [
+            {"result": "answer present"},
+            {"result": "no record of queried type in this response"},
+            {"result": "NXDOMAIN (queried name not found)"},
+            {"result": "lookup failed; no conclusion"},
+            {"result": "DNS status 2; investigate"},
+        ]
+        self.assertEqual(
+            summarize_records(records),
+            {
+                "answer_present": 1,
+                "no_record": 1,
+                "nxdomain": 1,
+                "lookup_failed": 1,
+                "other_status": 1,
+                "total": 5,
+            },
+        )
+
+    def test_empty_summary_has_zero_counts(self):
+        self.assertEqual(summarize_records([])["total"], 0)
+        self.assertEqual(summarize_records([])["lookup_failed"], 0)
+
+
 class AnalyzeTests(unittest.TestCase):
     def test_build_report_returns_machine_readable_dns_and_spf_summary(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -152,6 +178,8 @@ class AnalyzeTests(unittest.TestCase):
 
             self.assertEqual(report["domain"], "example.org")
             self.assertEqual(report["records"][0]["result"], "answer present")
+            self.assertEqual(report["summary"]["answer_present"], 1)
+            self.assertEqual(report["summary"]["total"], 1)
             self.assertEqual(report["spf"]["record_count"], 2)
             self.assertTrue(report["spf"]["multiple_records_warning"])
             self.assertIsNone(report["rdap"])

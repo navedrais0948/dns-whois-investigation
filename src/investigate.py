@@ -19,7 +19,10 @@ RECORDS = (("@", "A"), ("@", "AAAA"), ("@", "NS"), ("@", "SOA"),
 
 def safe_domain(domain: str) -> str:
     """Normalize a DNS name and reject invalid label lengths or syntax."""
-    domain = domain.lower().strip().rstrip(".")
+    domain = domain.lower().strip()
+    if domain.endswith(".."):
+        raise ValueError("Enter a valid domain name, not a URL or command")
+    domain = domain.removesuffix(".")
     labels = domain.split(".")
     valid = (
         len(domain) <= 253

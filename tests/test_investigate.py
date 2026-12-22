@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain, summarize_records  # noqa: E402
+from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain, summarize_records, fetch_json  # noqa: E402
 
 
 class SafeDomainTests(unittest.TestCase):
@@ -41,6 +41,17 @@ class RecordStateTests(unittest.TestCase):
         self.assertEqual(record_state({"status": 3}), "NXDOMAIN (queried name not found)")
         self.assertEqual(record_state({"status": 0, "answers": []}), "no record of queried type in this response")
         self.assertEqual(record_state({"status": 0, "answers": [{"data": "1.2.3.4"}]}), "answer present")
+
+
+class FetchJsonTests(unittest.TestCase):
+    def test_rejects_json_arrays_from_lookup_endpoints(self):
+        with patch("investigate.urllib.request.urlopen", return_value=BytesIO(b"[]")):
+            with self.assertRaisesRegex(ValueError, "Expected a JSON object"):
+                fetch_json("https://dns.example.test/lookup")
+
+    def test_accepts_json_objects_from_lookup_endpoints(self):
+        with patch("investigate.urllib.request.urlopen", return_value=BytesIO(b'{"Status": 0}')):
+            self.assertEqual(fetch_json("https://dns.example.test/lookup"), {"Status": 0})
 
 
 class CollectTests(unittest.TestCase):

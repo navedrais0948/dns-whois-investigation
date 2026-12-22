@@ -3,12 +3,13 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from investigate import analyze, record_state, safe_domain  # noqa: E402
+from investigate import analyze, collect, record_state, safe_domain  # noqa: E402
 
 
 class SafeDomainTests(unittest.TestCase):
@@ -35,6 +36,40 @@ class RecordStateTests(unittest.TestCase):
         self.assertEqual(record_state({"status": 3}), "NXDOMAIN (queried name not found)")
         self.assertEqual(record_state({"status": 0, "answers": []}), "no record of queried type in this response")
         self.assertEqual(record_state({"status": 0, "answers": [{"data": "1.2.3.4"}]}), "answer present")
+
+
+class CollectTests(unittest.TestCase):
+    def test_collect_writes_dns_manifest_and_rdap_evidence(self):
+        def fake_fetch(url):
+            if "rdap.nixiregistry.in" in url:
+                return {"ldhName": "example.in", "nameservers": []}
+            return {"Status": 0, "Answer": []}
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "evidence"
+            with patch("investigate.fetch_json", side_effect=fake_fetch):
+                collect("example.in", output)
+
+            manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(manifest), 11)
+            self.assertTrue(all(item["status"] == 0 for item in manifest))
+            self.assertTrue((output / "rdap-nixi.json").exists())
+
+    def test_collect_records_rdap_failure_without_losing_dns_results(self):
+        def fake_fetch(url):
+            if "rdap.nixiregistry.in" in url:
+                raise TimeoutError("registry timeout")
+            return {"Status": 0, "Answer": []}
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "evidence"
+            with patch("investigate.fetch_json", side_effect=fake_fetch):
+                collect("example.in", output)
+
+            manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(manifest), 11)
+            self.assertTrue((output / "rdap-error.txt").exists())
+            self.assertTrue((output / "example_in-a.json").exists())
 
 
 class AnalyzeTests(unittest.TestCase):

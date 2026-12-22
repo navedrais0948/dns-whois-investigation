@@ -88,6 +88,10 @@ def load_manifest(path: Path) -> list[dict]:
             raise ValueError(f"Manifest entry {index + 1} must be a JSON object")
         if not isinstance(item.get("name"), str) or not isinstance(item.get("type"), str):
             raise ValueError(f"Manifest entry {index + 1} must include string name and type fields")
+        if "status" in item and item["status"] is not None and type(item["status"]) is not int:
+            raise ValueError(f"Manifest entry {index + 1} status must be an integer or null")
+        if "error" in item and not isinstance(item["error"], str):
+            raise ValueError(f"Manifest entry {index + 1} error must be a string")
         if "answers" in item:
             if not isinstance(item["answers"], list):
                 raise ValueError(f"Manifest entry {index + 1} answers must be a JSON array")

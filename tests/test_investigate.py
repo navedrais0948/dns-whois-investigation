@@ -134,6 +134,19 @@ class AnalyzeTests(unittest.TestCase):
             self.assertEqual(parsed["records"], [])
 
 
+    def test_analyze_can_write_json_report_to_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory) / "evidence"
+            evidence.mkdir()
+            (evidence / "manifest.json").write_text("[]", encoding="utf-8")
+            report_path = Path(directory) / "exports" / "report.json"
+            output = StringIO()
+            with redirect_stdout(output):
+                analyze(evidence, "json", report_path)
+            self.assertIn("Report written to", output.getvalue())
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["domain"], "unknown")
+
     def test_analyze_can_print_csv(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

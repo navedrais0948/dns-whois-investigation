@@ -40,7 +40,10 @@ def safe_domain(domain: str) -> str:
 def fetch_json(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": "ABES-DNS-WHOIS-investigation/1.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=12) as response:
-        return json.load(response)
+        payload = json.load(response)
+    if not isinstance(payload, dict):
+        raise ValueError(f"Expected a JSON object from {url}")
+    return payload
 
 
 def collect(domain: str, out: Path) -> None:

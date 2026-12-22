@@ -1,0 +1,53 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "abes.ac.in.",
+      "type": 16
+    }
+  ],
+  "Answer": [
+    {
+      "name": "abes.ac.in.",
+      "type": 16,
+      "TTL": 300,
+      "data": "google-site-verification=BBrpf1VFXvGZ_yDlwLGd8ftw6HR2gFA_aA1rFHHZ-F4"
+    },
+    {
+      "name": "abes.ac.in.",
+      "type": 16,
+      "TTL": 300,
+      "data": "google-site-verification=0fhiCFp-Ut2WFsqYXpz2meLYw1hHUIuL_X_Gl9_mdss"
+    },
+    {
+      "name": "abes.ac.in.",
+      "type": 16,
+      "TTL": 300,
+      "data": "v=spf1 include:_spf.google.com ~all"
+    },
+    {
+      "name": "abes.ac.in.",
+      "type": 16,
+      "TTL": 300,
+      "data": "google-site-verification=-IFffgILHP10KFGOWLANFBv96PDLYwoNuI8eUyXDv3g"
+    },
+    {
+      "name": "abes.ac.in.",
+      "type": 16,
+      "TTL": 300,
+      "data": "v=spf1 include:spf.protection.outlook.com -all"
+    },
+    {
+      "name": "abes.ac.in.",
+      "type": 16,
+      "TTL": 300,
+      "data": "google-site-verification=srbN1d4YT8L91tw4LBAcbeznPfFR8afhL_dVkk4oTWY"
+    }
+  ],
+  "Comment": "Response from 108.162.193.85."
+}

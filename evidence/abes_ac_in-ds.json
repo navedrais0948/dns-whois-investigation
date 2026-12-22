@@ -1,0 +1,23 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "abes.ac.in.",
+      "type": 43
+    }
+  ],
+  "Authority": [
+    {
+      "name": "ac.in.",
+      "type": 6,
+      "TTL": 300,
+      "data": "ns.trs-dns.com. trs-ops.tucows.com. 1797351354 1800 900 604800 300"
+    }
+  ],
+  "Comment": "Response from 2620:57:4002::1."
+}

@@ -1,0 +1,23 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "abes.ac.in.",
+      "type": 15
+    }
+  ],
+  "Answer": [
+    {
+      "name": "abes.ac.in.",
+      "type": 15,
+      "TTL": 3600,
+      "data": "0 abes-ac-in.mail.protection.outlook.com."
+    }
+  ],
+  "Comment": "Response from 173.245.58.187."
+}

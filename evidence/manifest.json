@@ -1,0 +1,222 @@
+[
+  {
+    "name": "abes.ac.in",
+    "type": "A",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=A",
+    "file": "abes_ac_in-a.json",
+    "status": 0,
+    "answers": [
+      {
+        "name": "abes.ac.in.",
+        "type": 1,
+        "TTL": 300,
+        "data": "172.67.70.21"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 1,
+        "TTL": 300,
+        "data": "104.26.0.97"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 1,
+        "TTL": 300,
+        "data": "104.26.1.97"
+      }
+    ],
+    "observed_at": "2026-12-15T16:21:15.164Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "AAAA",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=AAAA",
+    "file": "abes_ac_in-aaaa.json",
+    "status": 0,
+    "answers": [
+      {
+        "name": "abes.ac.in.",
+        "type": 28,
+        "TTL": 300,
+        "data": "2606:4700:20::681a:161"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 28,
+        "TTL": 300,
+        "data": "2606:4700:20::681a:61"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 28,
+        "TTL": 300,
+        "data": "2606:4700:20::ac43:4615"
+      }
+    ],
+    "observed_at": "2026-12-15T16:21:16.043Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "NS",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=NS",
+    "file": "abes_ac_in-ns.json",
+    "status": 0,
+    "answers": [
+      {
+        "name": "abes.ac.in.",
+        "type": 2,
+        "TTL": 21600,
+        "data": "chris.ns.cloudflare.com."
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 2,
+        "TTL": 21600,
+        "data": "lina.ns.cloudflare.com."
+      }
+    ],
+    "observed_at": "2026-12-15T16:21:16.139Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "SOA",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=SOA",
+    "file": "abes_ac_in-soa.json",
+    "status": 0,
+    "answers": [
+      {
+        "name": "abes.ac.in.",
+        "type": 6,
+        "TTL": 1800,
+        "data": "chris.ns.cloudflare.com. dns.cloudflare.com. 2420115878 10000 2400 604800 1800"
+      }
+    ],
+    "observed_at": "2026-12-15T16:21:16.463Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "MX",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=MX",
+    "file": "abes_ac_in-mx.json",
+    "status": 0,
+    "answers": [
+      {
+        "name": "abes.ac.in.",
+        "type": 15,
+        "TTL": 3600,
+        "data": "0 abes-ac-in.mail.protection.outlook.com."
+      }
+    ],
+    "observed_at": "2026-12-15T16:21:16.560Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "TXT",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=TXT",
+    "file": "abes_ac_in-txt.json",
+    "status": 0,
+    "answers": [
+      {
+        "name": "abes.ac.in.",
+        "type": 16,
+        "TTL": 300,
+        "data": "google-site-verification=BBrpf1VFXvGZ_yDlwLGd8ftw6HR2gFA_aA1rFHHZ-F4"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 16,
+        "TTL": 300,
+        "data": "google-site-verification=0fhiCFp-Ut2WFsqYXpz2meLYw1hHUIuL_X_Gl9_mdss"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 16,
+        "TTL": 300,
+        "data": "v=spf1 include:_spf.google.com ~all"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 16,
+        "TTL": 300,
+        "data": "google-site-verification=-IFffgILHP10KFGOWLANFBv96PDLYwoNuI8eUyXDv3g"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 16,
+        "TTL": 300,
+        "data": "v=spf1 include:spf.protection.outlook.com -all"
+      },
+      {
+        "name": "abes.ac.in.",
+        "type": 16,
+        "TTL": 300,
+        "data": "google-site-verification=srbN1d4YT8L91tw4LBAcbeznPfFR8afhL_dVkk4oTWY"
+      }
+    ],
+    "observed_at": "2026-12-15T16:21:16.881Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "CAA",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=CAA",
+    "file": "abes_ac_in-caa.json",
+    "status": 0,
+    "answers": [],
+    "observed_at": "2026-12-15T16:21:16.981Z"
+  },
+  {
+    "name": "abes.ac.in",
+    "type": "DS",
+    "url": "https://dns.google/resolve?name=abes.ac.in&type=DS",
+    "file": "abes_ac_in-ds.json",
+    "status": 0,
+    "answers": [],
+    "observed_at": "2026-12-15T16:21:17.173Z"
+  },
+  {
+    "name": "_dmarc.abes.ac.in",
+    "type": "TXT",
+    "url": "https://dns.google/resolve?name=_dmarc.abes.ac.in&type=TXT",
+    "file": "_dmarc_abes_ac_in-txt.json",
+    "status": 3,
+    "answers": [],
+    "observed_at": "2026-12-15T16:21:17.275Z"
+  },
+  {
+    "name": "www.abes.ac.in",
+    "type": "CNAME",
+    "url": "https://dns.google/resolve?name=www.abes.ac.in&type=CNAME",
+    "file": "www_abes_ac_in-cname.json",
+    "status": 0,
+    "answers": [],
+    "observed_at": "2026-12-15T16:21:17.601Z"
+  },
+  {
+    "name": "www.abes.ac.in",
+    "type": "A",
+    "url": "https://dns.google/resolve?name=www.abes.ac.in&type=A",
+    "observed_at_utc": "2026-12-15T16:22:22.001Z",
+    "status": 0,
+    "answers": [
+      {
+        "name": "www.abes.ac.in.",
+        "type": 1,
+        "TTL": 300,
+        "data": "104.26.1.97"
+      },
+      {
+        "name": "www.abes.ac.in.",
+        "type": 1,
+        "TTL": 300,
+        "data": "172.67.70.21"
+      },
+      {
+        "name": "www.abes.ac.in.",
+        "type": 1,
+        "TTL": 300,
+        "data": "104.26.0.97"
+      }
+    ],
+    "file": "dns-www-a.json"
+  }
+]

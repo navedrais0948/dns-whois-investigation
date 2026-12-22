@@ -1,0 +1,35 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "www.abes.ac.in.",
+      "type": 1
+    }
+  ],
+  "Answer": [
+    {
+      "name": "www.abes.ac.in.",
+      "type": 1,
+      "TTL": 300,
+      "data": "104.26.1.97"
+    },
+    {
+      "name": "www.abes.ac.in.",
+      "type": 1,
+      "TTL": 300,
+      "data": "172.67.70.21"
+    },
+    {
+      "name": "www.abes.ac.in.",
+      "type": 1,
+      "TTL": 300,
+      "data": "104.26.0.97"
+    }
+  ],
+  "Comment": "Response from 172.64.32.187."
+}

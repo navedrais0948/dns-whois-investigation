@@ -1,0 +1,29 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "abes.ac.in.",
+      "type": 2
+    }
+  ],
+  "Answer": [
+    {
+      "name": "abes.ac.in.",
+      "type": 2,
+      "TTL": 21600,
+      "data": "chris.ns.cloudflare.com."
+    },
+    {
+      "name": "abes.ac.in.",
+      "type": 2,
+      "TTL": 21600,
+      "data": "lina.ns.cloudflare.com."
+    }
+  ],
+  "Comment": "Response from 173.245.59.85."
+}

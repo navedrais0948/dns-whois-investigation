@@ -30,10 +30,11 @@ Python 3, with standard library only:
 ```sh
 python3 src/investigate.py analyze --evidence evidence
 python3 src/investigate.py analyze --evidence evidence --format json
+python3 src/investigate.py analyze --evidence evidence --format csv
 python3 src/investigate.py collect --domain abes.ac.in --out fresh-evidence
 ```
 
-The `--format json` option prints a structured report containing per-record outcomes, returned values, RDAP nameserver/DNSSEC details when available, and an SPF multiple-record warning. This is useful for piping the summary into other tools. The default output remains human-readable text.
+The `--format json` option prints a structured report containing per-record outcomes, returned values, RDAP nameserver/DNSSEC details when available, and an SPF multiple-record warning. The `--format csv` option exports one row per DNS question with its result and returned data, ready for spreadsheet analysis. The default output remains human-readable text.
 
 A later collection can differ from the saved 15 December 2026 snapshot. The collector queries Google Public DNS and the .in registry RDAP service.
 

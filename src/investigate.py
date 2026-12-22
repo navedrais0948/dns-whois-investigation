@@ -5,6 +5,7 @@ import argparse
 import csv
 import io
 import json
+from contextlib import redirect_stdout
 import re
 import urllib.parse
 import urllib.request
@@ -163,31 +164,45 @@ def render_csv(report: dict) -> str:
     return buffer.getvalue()
 
 
-def analyze(out: Path, output_format: str = "text") -> None:
+def analyze(
+    out: Path,
+    output_format: str = "text",
+    output_file: Path | None = None,
+) -> None:
+    """Render stored evidence to the terminal or save it to a report file."""
     report = build_report(out)
     if output_format == "json":
-        print(json.dumps(report, indent=2))
-        return
-    if output_format == "csv":
-        print(render_csv(report), end="")
+        rendered = json.dumps(report, indent=2) + "\\n"
+    elif output_format == "csv":
+        rendered = render_csv(report)
+    else:
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            print("Name | Type | Result | Returned data")
+            print("--- | --- | --- | ---")
+            for item in report["records"]:
+                values = "; ".join(str(value) for value in item["returned_data"]) or "-"
+                print(f"{item['name']} | {item['type']} | {item['result']} | {values}")
+            rdap = report["rdap"]
+            if rdap is not None:
+                print("\\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")
+                print(
+                    "DNS and registry NS comparison:",
+                    "match" if rdap["nameservers_match"] else "not established",
+                )
+                print("DNSSEC delegation signed:", rdap["dnssec_delegation_signed"])
+            spf = report["spf"]
+            warning = " (RFC 7208 permerror when more than one)" if spf["multiple_records_warning"] else ""
+            print(f"SPF records at {report['domain']}:", spf["record_count"], warning)
+        rendered = buffer.getvalue()
+
+    if output_file is None:
+        print(rendered, end="")
         return
 
-    print("Name | Type | Result | Returned data")
-    print("--- | --- | --- | ---")
-    for item in report["records"]:
-        values = "; ".join(str(value) for value in item["returned_data"]) or "-"
-        print(f"{item['name']} | {item['type']} | {item['result']} | {values}")
-    rdap = report["rdap"]
-    if rdap is not None:
-        print("\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")
-        print(
-            "DNS and registry NS comparison:",
-            "match" if rdap["nameservers_match"] else "not established",
-        )
-        print("DNSSEC delegation signed:", rdap["dnssec_delegation_signed"])
-    spf = report["spf"]
-    warning = " (RFC 7208 permerror when more than one)" if spf["multiple_records_warning"] else ""
-    print(f"SPF records at {report['domain']}:", spf["record_count"], warning)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_text(rendered, encoding="utf-8")
+    print(f"Report written to {output_file}")
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
@@ -197,11 +212,12 @@ def main() -> None:
     c.add_argument("--out", type=Path, required=True)
     a = sub.add_parser("analyze", help="Summarize stored evidence without network access")
     a.add_argument("--evidence", type=Path, required=True)
+    a.add_argument("--output", type=Path, help="Write the report to this file instead of stdout")
     a.add_argument("--format", choices=("text", "json", "csv"), default="text",
                    help="Output format for the evidence summary (default: text)")
     args = p.parse_args()
     try:
-        collect(args.domain, args.out) if args.action == "collect" else analyze(args.evidence, args.format)
+        collect(args.domain, args.out) if args.action == "collect" else analyze(args.evidence, args.format, args.output)
     except (ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
         p.exit(2, f"Error: {exc}\n")
 

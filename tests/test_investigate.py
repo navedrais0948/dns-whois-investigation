@@ -20,6 +20,14 @@ class SafeDomainTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 safe_domain(value)
 
+    def test_rejects_labels_longer_than_dns_limit(self):
+        with self.assertRaises(ValueError):
+            safe_domain("a" * 64 + ".example")
+
+    def test_rejects_empty_labels(self):
+        with self.assertRaises(ValueError):
+            safe_domain("example..org")
+
 
 class RecordStateTests(unittest.TestCase):
     def test_distinguishes_dns_outcomes(self):
@@ -30,6 +38,18 @@ class RecordStateTests(unittest.TestCase):
 
 
 class AnalyzeTests(unittest.TestCase):
+    def test_empty_manifest_with_rdap_does_not_crash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            (evidence / "manifest.json").write_text("[]", encoding="utf-8")
+            (evidence / "rdap-nixi.json").write_text(
+                json.dumps({"nameservers": [], "secureDNS": {}}), encoding="utf-8"
+            )
+            output = StringIO()
+            with redirect_stdout(output):
+                analyze(evidence)
+            self.assertIn("SPF records at unknown: 0", output.getvalue())
+
     def test_spf_summary_uses_domain_from_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

@@ -9,7 +9,7 @@ from io import StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from investigate import analyze, build_report, collect, record_state, safe_domain  # noqa: E402
+from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain  # noqa: E402
 
 
 class SafeDomainTests(unittest.TestCase):
@@ -96,6 +96,40 @@ class ManifestValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "answers"):
                 from investigate import load_manifest
                 load_manifest(path)
+
+    def test_rejects_non_object_dns_answer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                json.dumps([{"name": "example.org", "type": "A", "answers": ["bad"]}]),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "answer 1 must be a JSON object"):
+                load_manifest(path)
+
+    def test_rejects_non_string_dns_answer_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                json.dumps([{"name": "example.org", "type": "A", "answers": [{"data": 42}]}]),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "data must be a string"):
+                load_manifest(path)
+
+    def test_rejects_invalid_rdap_nameservers_shape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rdap.json"
+            path.write_text(json.dumps({"nameservers": {}}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "nameservers must be a JSON array"):
+                load_rdap(path)
+
+    def test_rejects_non_object_rdap_nameserver(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rdap.json"
+            path.write_text(json.dumps({"nameservers": ["ns.example.org"]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "nameserver 1 must be a JSON object"):
+                load_rdap(path)
 
 
 class AnalyzeTests(unittest.TestCase):

@@ -1,4 +1,5 @@
 """Unit tests for the DNS/WHOIS evidence analyzer."""
+import csv
 import json
 import sys
 import tempfile
@@ -227,6 +228,25 @@ class AnalyzeTests(unittest.TestCase):
                 "v=spf1 -all",
             ])
             self.assertTrue(report["spf"]["multiple_records_warning"])
+
+    def test_analyze_csv_escapes_fields_for_spreadsheet_readers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            manifest = [{
+                "name": "example.org",
+                "type": "TXT",
+                "status": 0,
+                "answers": [{"data": "v=spf1 include:mail.example.org,backup.example.org ~all"}],
+            }]
+            (evidence / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(analyze(evidence, "csv"), 0)
+
+            rows = list(csv.reader(StringIO(output.getvalue())))
+            self.assertEqual(rows[0], ["name", "type", "result", "returned_data"])
+            self.assertEqual(rows[1][0:3], ["example.org", "TXT", "answer present"])
+            self.assertEqual(rows[1][3], "v=spf1 include:mail.example.org,backup.example.org ~all")
 
     def test_analyze_can_print_json(self):
         with tempfile.TemporaryDirectory() as directory:

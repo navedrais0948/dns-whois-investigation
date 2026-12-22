@@ -90,25 +90,84 @@ def load_manifest(path: Path) -> list[dict]:
     return manifest
 
 
-def analyze(out: Path) -> None:
+def build_report(out: Path) -> dict:
+    """Build a machine-readable summary from previously collected evidence."""
     manifest = load_manifest(out / "manifest.json")
-    print("Name | Type | Result | Returned data")
-    print("--- | --- | --- | ---")
-    for item in manifest:
-        values = "; ".join(str(a.get("data", "")) for a in item.get("answers", [])) or "-"
-        print(f"{item['name']} | {item['type']} | {record_state(item)} | {values}")
     root_domain = manifest[0]["name"] if manifest else "unknown"
+    records = [
+        {
+            "name": item["name"],
+            "type": item["type"],
+            "result": record_state(item),
+            "returned_data": [answer.get("data", "") for answer in item.get("answers", [])],
+        }
+        for item in manifest
+    ]
+
+    rdap_summary = None
     rdap_file = out / "rdap-nixi.json"
     if rdap_file.exists():
         rdap = json.loads(rdap_file.read_text(encoding="utf-8"))
-        names = sorted(ns.get("ldhName", "").lower().rstrip(".") for ns in rdap.get("nameservers", []))
-        dns_ns = sorted(a.get("data", "").lower().rstrip(".") for item in manifest if item["name"] == root_domain and item["type"] == "NS" for a in item.get("answers", []))
-        print("\nRegistry RDAP nameservers:", ", ".join(names) or "unavailable")
-        print("DNS and registry NS comparison:", "match" if names and dns_ns and names == dns_ns else "not established")
-        print("DNSSEC delegation signed:", rdap.get("secureDNS", {}).get("delegationSigned", "unavailable"))
-    spf = [a.get("data", "") for item in manifest if item["name"] == root_domain and item["type"] == "TXT" for a in item.get("answers", []) if a.get("data", "").startswith("v=spf1")]
-    print(f"SPF records at {root_domain}:", len(spf), "(RFC 7208 permerror when more than one)" if len(spf) > 1 else "")
+        names = sorted(
+            ns.get("ldhName", "").lower().rstrip(".")
+            for ns in rdap.get("nameservers", [])
+        )
+        dns_ns = sorted(
+            answer.get("data", "").lower().rstrip(".")
+            for item in manifest
+            if item["name"] == root_domain and item["type"] == "NS"
+            for answer in item.get("answers", [])
+        )
+        rdap_summary = {
+            "nameservers": names,
+            "dns_nameservers": dns_ns,
+            "nameservers_match": bool(names and dns_ns and names == dns_ns),
+            "dnssec_delegation_signed": rdap.get("secureDNS", {}).get(
+                "delegationSigned", "unavailable"
+            ),
+        }
 
+    spf = [
+        answer.get("data", "")
+        for item in manifest
+        if item["name"] == root_domain and item["type"] == "TXT"
+        for answer in item.get("answers", [])
+        if answer.get("data", "").startswith("v=spf1")
+    ]
+    return {
+        "domain": root_domain,
+        "records": records,
+        "rdap": rdap_summary,
+        "spf": {
+            "record_count": len(spf),
+            "records": spf,
+            "multiple_records_warning": len(spf) > 1,
+        },
+    }
+
+
+def analyze(out: Path, output_format: str = "text") -> None:
+    report = build_report(out)
+    if output_format == "json":
+        print(json.dumps(report, indent=2))
+        return
+
+    print("Name | Type | Result | Returned data")
+    print("--- | --- | --- | ---")
+    for item in report["records"]:
+        values = "; ".join(str(value) for value in item["returned_data"]) or "-"
+        print(f"{item['name']} | {item['type']} | {item['result']} | {values}")
+    rdap = report["rdap"]
+    if rdap is not None:
+        print("\nRegistry RDAP nameservers:", ", ".join(rdap["nameservers"]) or "unavailable")
+        print(
+            "DNS and registry NS comparison:",
+            "match" if rdap["nameservers_match"] else "not established",
+        )
+        print("DNSSEC delegation signed:", rdap["dnssec_delegation_signed"])
+    spf = report["spf"]
+    warning = " (RFC 7208 permerror when more than one)" if spf["multiple_records_warning"] else ""
+    print(f"SPF records at {report['domain']}:", spf["record_count"], warning)
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
@@ -118,9 +177,11 @@ def main() -> None:
     c.add_argument("--out", type=Path, required=True)
     a = sub.add_parser("analyze", help="Summarize stored evidence without network access")
     a.add_argument("--evidence", type=Path, required=True)
+    a.add_argument("--format", choices=("text", "json"), default="text",
+                   help="Output format for the evidence summary (default: text)")
     args = p.parse_args()
     try:
-        collect(args.domain, args.out) if args.action == "collect" else analyze(args.evidence)
+        collect(args.domain, args.out) if args.action == "collect" else analyze(args.evidence, args.format)
     except (ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
         p.exit(2, f"Error: {exc}\n")
 

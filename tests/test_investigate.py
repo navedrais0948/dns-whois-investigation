@@ -71,6 +71,16 @@ class CollectTests(unittest.TestCase):
             self.assertTrue(all(item["status"] == 0 for item in manifest))
             self.assertTrue((output / "rdap-nixi.json").exists())
 
+    def test_collect_skips_in_registry_rdap_for_other_suffixes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "evidence"
+            with patch("investigate.fetch_json", return_value={"Status": 0, "Answer": []}) as mocked:
+                collect("example.org", output)
+
+            self.assertEqual(mocked.call_count, 11)
+            self.assertTrue((output / "rdap-notice.txt").exists())
+            self.assertFalse((output / "rdap-nixi.json").exists())
+
     def test_collect_records_rdap_failure_without_losing_dns_results(self):
         def fake_fetch(url):
             if "rdap.nixiregistry.in" in url:

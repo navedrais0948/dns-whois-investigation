@@ -26,6 +26,16 @@ class SafeDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             safe_domain("a" * 64 + ".example")
 
+    def test_accepts_maximum_length_domain_name(self):
+        domain = ".".join(("a" * 63, "b" * 63, "c" * 63, "d" * 61))
+        self.assertEqual(len(domain), 253)
+        self.assertEqual(safe_domain(domain), domain)
+
+    def test_rejects_domain_name_over_total_length_limit(self):
+        domain = ".".join(("a" * 63, "b" * 63, "c" * 63, "d" * 62))
+        with self.assertRaises(ValueError):
+            safe_domain(domain)
+
     def test_rejects_empty_labels(self):
         with self.assertRaises(ValueError):
             safe_domain("example..org")

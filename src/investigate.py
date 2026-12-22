@@ -191,7 +191,7 @@ def build_report(out: Path) -> dict:
         for item in manifest
         if item["name"] == root_domain and item["type"] == "TXT"
         for answer in item.get("answers", [])
-        if answer.get("data", "").startswith("v=spf1")
+        if answer.get("data", "").lower().startswith("v=spf1")
     ]
     return {
         "domain": root_domain,

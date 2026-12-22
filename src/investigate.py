@@ -80,8 +80,9 @@ def analyze(out: Path) -> None:
         print("\nRegistry RDAP nameservers:", ", ".join(names) or "unavailable")
         print("DNS and registry NS comparison:", "match" if names and dns_ns and names == dns_ns else "not established")
         print("DNSSEC delegation signed:", rdap.get("secureDNS", {}).get("delegationSigned", "unavailable"))
-    spf = [a.get("data", "") for item in manifest if item["name"] == "abes.ac.in" and item["type"] == "TXT" for a in item.get("answers", []) if a.get("data", "").startswith("v=spf1")]
-    print("SPF records at abes.ac.in:", len(spf), "(RFC 7208 permerror when more than one)" if len(spf) > 1 else "")
+    root_domain = manifest[0]["name"] if manifest else "unknown"
+    spf = [a.get("data", "") for item in manifest if item["name"] == root_domain and item["type"] == "TXT" for a in item.get("answers", []) if a.get("data", "").startswith("v=spf1")]
+    print(f"SPF records at {root_domain}:", len(spf), "(RFC 7208 permerror when more than one)" if len(spf) > 1 else "")
 
 
 def main() -> None:

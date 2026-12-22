@@ -64,12 +64,18 @@ def collect(domain: str, out: Path) -> None:
         except Exception as exc:
             item["error"] = f"{type(exc).__name__}: {exc}"
         manifest.append(item)
-    rdap_url = "https://rdap.nixiregistry.in/rdap/domain/" + urllib.parse.quote(domain)
-    try:
-        rdap = fetch_json(rdap_url)
-        (out / "rdap-nixi.json").write_text(json.dumps(rdap, indent=2) + "\n", encoding="utf-8")
-    except Exception as exc:
-        (out / "rdap-error.txt").write_text(f"{type(exc).__name__}: {exc}\n", encoding="utf-8")
+    if domain.endswith(".in"):
+        rdap_url = "https://rdap.nixiregistry.in/rdap/domain/" + urllib.parse.quote(domain)
+        try:
+            rdap = fetch_json(rdap_url)
+            (out / "rdap-nixi.json").write_text(json.dumps(rdap, indent=2) + "\n", encoding="utf-8")
+        except Exception as exc:
+            (out / "rdap-error.txt").write_text(f"{type(exc).__name__}: {exc}\n", encoding="utf-8")
+    else:
+        (out / "rdap-notice.txt").write_text(
+            "The configured registry RDAP endpoint only supports .in domains; RDAP lookup was skipped.\n",
+            encoding="utf-8",
+        )
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Collected {len(manifest)} DNS questions in {out}")
 

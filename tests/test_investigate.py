@@ -30,6 +30,10 @@ class SafeDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             safe_domain("example..org")
 
+    def test_rejects_multiple_trailing_root_dots(self):
+        with self.assertRaises(ValueError):
+            safe_domain("example.org..")
+
 
 class RecordStateTests(unittest.TestCase):
     def test_distinguishes_dns_outcomes(self):

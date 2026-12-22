@@ -15,11 +15,21 @@ RECORDS = (("@", "A"), ("@", "AAAA"), ("@", "NS"), ("@", "SOA"),
 
 
 def safe_domain(domain: str) -> str:
+    """Normalize a DNS name and reject invalid label lengths or syntax."""
     domain = domain.lower().strip().rstrip(".")
-    if len(domain) > 253 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+", domain):
-        raise ValueError("Enter a normal public domain name, not a URL or command")
+    labels = domain.split(".")
+    valid = (
+        len(domain) <= 253
+        and len(labels) >= 2
+        and all(
+            1 <= len(label) <= 63
+            and re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label)
+            for label in labels
+        )
+    )
+    if not valid:
+        raise ValueError("Enter a valid domain name, not a URL or command")
     return domain
-
 
 def fetch_json(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": "ABES-DNS-WHOIS-investigation/1.0", "Accept": "application/json"})

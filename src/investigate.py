@@ -75,8 +75,23 @@ def record_state(item: dict) -> str:
     return "answer present" if item.get("answers") else "no record of queried type in this response"
 
 
+def load_manifest(path: Path) -> list[dict]:
+    """Load a manifest and reject malformed evidence before analysis."""
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, list):
+        raise ValueError("Evidence manifest must contain a JSON array")
+    for index, item in enumerate(manifest):
+        if not isinstance(item, dict):
+            raise ValueError(f"Manifest entry {index + 1} must be a JSON object")
+        if not isinstance(item.get("name"), str) or not isinstance(item.get("type"), str):
+            raise ValueError(f"Manifest entry {index + 1} must include string name and type fields")
+        if "answers" in item and not isinstance(item["answers"], list):
+            raise ValueError(f"Manifest entry {index + 1} answers must be a JSON array")
+    return manifest
+
+
 def analyze(out: Path) -> None:
-    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    manifest = load_manifest(out / "manifest.json")
     print("Name | Type | Result | Returned data")
     print("--- | --- | --- | ---")
     for item in manifest:

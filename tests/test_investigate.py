@@ -133,6 +133,24 @@ class AnalyzeTests(unittest.TestCase):
             self.assertEqual(parsed["domain"], "unknown")
             self.assertEqual(parsed["records"], [])
 
+
+    def test_analyze_can_print_csv(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            manifest = [{
+                "name": "example.org",
+                "type": "A",
+                "status": 0,
+                "answers": [{"data": "192.0.2.10"}],
+            }]
+            (evidence / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            output = StringIO()
+            with redirect_stdout(output):
+                analyze(evidence, "csv")
+            rows = list(__import__("csv").reader(StringIO(output.getvalue())))
+            self.assertEqual(rows[0], ["name", "type", "result", "returned_data"])
+            self.assertEqual(rows[1], ["example.org", "A", "answer present", "192.0.2.10"])
+
     def test_empty_manifest_with_rdap_does_not_crash(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)

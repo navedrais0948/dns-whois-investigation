@@ -10,7 +10,7 @@ from io import BytesIO, StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain, summarize_records, fetch_json  # noqa: E402
+from investigate import analyze, build_report, collect, load_manifest, load_rdap, record_state, safe_domain, summarize_records, fetch_json, render_csv  # noqa: E402
 
 
 class SafeDomainTests(unittest.TestCase):

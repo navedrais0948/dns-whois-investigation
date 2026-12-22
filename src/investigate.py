@@ -131,6 +131,11 @@ def load_rdap(path: Path) -> dict:
     secure_dns = rdap.get("secureDNS", {})
     if secure_dns is not None and not isinstance(secure_dns, dict):
         raise ValueError("RDAP secureDNS must be a JSON object")
+    if isinstance(secure_dns, dict):
+        if "delegationSigned" in secure_dns and not isinstance(secure_dns["delegationSigned"], bool):
+            raise ValueError("RDAP secureDNS delegationSigned must be a boolean")
+        if "dsData" in secure_dns and not isinstance(secure_dns["dsData"], list):
+            raise ValueError("RDAP secureDNS dsData must be a JSON array")
     return rdap
 
 

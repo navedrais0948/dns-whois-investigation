@@ -38,7 +38,7 @@ python3 src/investigate.py collect --domain abes.ac.in --out fresh-evidence
 
 SPF version matching is case-insensitive, so records beginning with `V=SPF1` are included just like lowercase `v=spf1`; unrelated version strings are excluded. The `--format json` option prints a structured report containing per-record outcomes, an aggregate `summary` count for answers, absent records, NXDOMAIN, failed lookups and other DNS statuses, returned values, RDAP nameserver/DNSSEC details when available, and an SPF multiple-record warning. The text report also prints the aggregate DNS outcome summary. The `--format csv` option exports one row per DNS question with its result and returned data, ready for spreadsheet analysis. Add `--output path/to/report.json` to save any format to a file instead of stdout; parent directories are created automatically. Use `--fail-on-lookup-error` in scripts to return exit status 1 when at least one DNS lookup failed. The default output remains human-readable text.
 
-A later collection can differ from the saved 15 December 2026 snapshot. The collector queries Google Public DNS and the .in registry RDAP service.
+A later collection can differ from the saved 15 December 2026 snapshot. The collector queries Google Public DNS for any valid domain and queries the .in registry RDAP service only for `.in` domains; for other suffixes it records an `rdap-notice.txt` explaining why registry lookup was skipped.
 
 Sources: [DNS JSON API](https://developers.google.com/speed/public-dns/docs/doh/json), [.in registry RDAP](https://rdap.nixiregistry.in/rdap/domain/abes.ac.in), [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208).
 

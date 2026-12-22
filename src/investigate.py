@@ -199,7 +199,8 @@ def analyze(
     out: Path,
     output_format: str = "text",
     output_file: Path | None = None,
-) -> None:
+    fail_on_lookup_error: bool = False,
+) -> int:
     """Render stored evidence to the terminal or save it to a report file."""
     report = build_report(out)
     if output_format == "json":
@@ -229,11 +230,16 @@ def analyze(
 
     if output_file is None:
         print(rendered, end="")
-        return
+    else:
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+        output_file.write_text(rendered, encoding="utf-8")
+        print(f"Report written to {output_file}")
 
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    output_file.write_text(rendered, encoding="utf-8")
-    print(f"Report written to {output_file}")
+    lookup_failed = any(
+        item["result"] == "lookup failed; no conclusion"
+        for item in report["records"]
+    )
+    return 1 if fail_on_lookup_error and lookup_failed else 0
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
@@ -244,11 +250,17 @@ def main() -> None:
     a = sub.add_parser("analyze", help="Summarize stored evidence without network access")
     a.add_argument("--evidence", type=Path, required=True)
     a.add_argument("--output", type=Path, help="Write the report to this file instead of stdout")
+    a.add_argument("--fail-on-lookup-error", action="store_true", help="Exit with status 1 if any DNS lookup failed")
     a.add_argument("--format", choices=("text", "json", "csv"), default="text",
                    help="Output format for the evidence summary (default: text)")
     args = p.parse_args()
     try:
-        collect(args.domain, args.out) if args.action == "collect" else analyze(args.evidence, args.format, args.output)
+        if args.action == "collect":
+            collect(args.domain, args.out)
+        else:
+            exit_code = analyze(args.evidence, args.format, args.output, args.fail_on_lookup_error)
+            if exit_code:
+                raise SystemExit(exit_code)
     except (ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
         p.exit(2, f"Error: {exc}\n")
 
